@@ -1,6 +1,11 @@
 import { drawWheel } from './wheel.js';
 import { lathe } from './toys.js';
 
+// Ordered from the cool plaster in shade to the tree-lit patch on the rear wall.
+export const wallPalette = [
+  0x28374b, 0x303e52, 0x39475a, 0x414e60, 0x4b5262, 0x585663, 0x645d65, 0x706466,
+];
+
 // The arena origin is (2,-5.7,-14) in the room. The open case is 26 × 25 units.
 export function dressRoom(B, group, c) {
   const box = (x, y, z, w, h, d, col, opt = {}) => B.box(x, y, z, w, h, d, col, { s: 0.31, ...opt });
@@ -29,6 +34,8 @@ export function dressRoom(B, group, c) {
       const underBed = x > 1 && x < 32 && z < -25.5;
       const underCabinet = x < 18.4 && z < 5 && z > -28;
       if ((z + 40) % 3.6 < 0.38 || along % 17 < 0.43) return 2;
+      const postShadow = x >= 30.2 && x < 36 && Math.abs(z + 27 + (x - 30.7) * 0.42) < 0.85;
+      if (postShadow) return 2;
       if (underBed || underCabinet) return 3;
       return (end + row * 2) % 4 === 0 ? 4 : 3;
     },
@@ -44,10 +51,36 @@ export function dressRoom(B, group, c) {
   for (const x of [-13.8, 16]) {
     for (const z of [-26.8, 3.05]) box(x, floorY, z, 1.25, 1.8, 1.35, c.wood);
   }
-  box(0, -14, -39, 78, 51, 1, c.blue, { s: 0.95, col: () => 15 });
-  box(-17, -14, -3, 0.8, 51, 73, c.blue, { s: 0.9, col: () => 14 });
-  box(-16.5, -5, -10, 0.3, 0.42, 59, c.wood);
-  box(3, -5, -38.35, 40, 0.42, 0.3, c.wood);
+  const wallStart = B.P.length - wallPalette.length;
+  const cornerX = 35.5;
+  const plaster = (value, x, y) => {
+    const stipple = 0.35 * Math.sin(Math.floor(x * 2) * 7.1 + Math.floor(y * 2) * 3.8);
+    return wallStart + Math.max(0, Math.min(7, Math.round(value + stipple)));
+  };
+  box(9.45, floorY, -39, 52.1, 52, 1, c.blue, {
+    s: 0.52,
+    skip: ['back', 'top', 'left', 'right'],
+    col: (_face, _u, _v, [x, y]) => {
+      const glow = Math.exp(-(((x + 10) / 17) ** 2 + ((y - 8) / 13) ** 2));
+      return plaster(2.95 + 4.0 * glow - Math.max(0, x - 22) * 0.09, x, y);
+    },
+  });
+  box(cornerX + 0.35, floorY, -5, 0.7, 52, 67, c.blue, {
+    s: 0.54,
+    skip: ['back', 'top', 'front', 'right'],
+    col: (_face, _u, _v, [, y, z]) =>
+      plaster(1.35 + 0.55 * Math.sin((z + 32) * 0.09) - 0.45 * Math.exp(-((y + 14) ** 2) / 8), z, y),
+  });
+  box(-17, floorY, -3, 0.8, 52, 73, c.blue, { s: 0.9, col: () => 14 });
+  // The skirting meets at the same inside corner as the plaster.
+  for (const [y, h, depth, ink] of [
+    [floorY, 1.5, 0.38, 3],
+    [floorY + 1.5, 0.22, 0.52, 4],
+  ]) {
+    box(9.45, y, -38.5 + depth / 2, 52.1, h, depth, c.wood, { col: () => ink });
+    box(cornerX - depth / 2, y, -5, depth, h, 67, c.wood, { col: () => ink });
+    box(-16.6 + depth / 2, y, -5, depth, h, 67, c.wood, { col: () => ink });
+  }
   // Bed extends beyond the cabinet. The mattress edge, turned post and quilt remain readable in silhouette.
   box(16, -8, -32, 30, 7.5, 10, c.wood, { s: 0.52 });
   box(16, -0.5, -32, 31, 3.6, 10.4, c.white, { s: 0.44 });
@@ -151,8 +184,17 @@ export function dressRoom(B, group, c) {
   // Peripheral details use the same spatial birth-time field as the winding chamber.
   const first = B.count();
   B.born(0);
-  for (let j = 0; j < 24; j++)
-    box(-16 + j * 1.64, -8, -38.35, 0.095, 26, 0.16, c.blue, { s: 0.27, col: () => 16 });
+  // Broken silhouettes at the edge of the tree's light use the detail reveal.
+  for (let i = 0; i < 6; i++) {
+    const y = 3 + i * 2.1,
+      tip = -3 - i * 0.85;
+    rod([-16.4, y + 1.7, -38.21], [tip, y, -38.21], 0.22, wallStart + 3);
+    for (let j = 1; j < 6; j++) {
+      const x = -16.4 + ((tip + 16.4) * j) / 6,
+        height = y + 1.7 * (1 - j / 6);
+      rod([x, height, -38.18], [x + 1.1, height - 0.8, -38.18], 0.16, wallStart + 4);
+    }
+  }
   for (let j = 0; j < 20; j++)
     box(-16.54, -8, -36 + j * 2, 0.16, 24, 0.09, c.blue, { s: 0.26, col: () => 15 });
   box(-5, 6, -38.1, 13, 12, 0.3, c.blue);

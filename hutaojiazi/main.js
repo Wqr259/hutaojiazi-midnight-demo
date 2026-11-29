@@ -1,4 +1,5 @@
 import { createRenderer } from '/ink/webgl.mjs';
+import { wallPalette } from './room.js';
 import { palette, buildStage } from './stage.js';
 import { makePlayer } from './player.js';
 import { makeGame } from './game.js';
@@ -24,7 +25,7 @@ function buildScene(build, colors) {
   player.hero.bind(world, start);
   return { stage, start, player, world, pose: stage.bind(world) };
 }
-const home = buildScene(buildStage, palette);
+const home = buildScene(buildStage, [...palette, ...wallPalette]);
 let { stage, start, player, world, pose } = home,
   arena,
   loading,
