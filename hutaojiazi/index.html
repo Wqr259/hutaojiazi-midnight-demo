@@ -1,5 +1,43 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>胡桃夹子 · 午夜最后一曲</title>
-<link rel="stylesheet" href="style.css"><main><header><div class="crest">♜</div><h1>胡桃夹子 <i>午夜最后一曲</i></h1><button id="pause" disabled>暂停</button><button id="restart" disabled>重新开始</button></header>
-<section><canvas id="view" aria-label="音乐盒玩具舞台" tabindex="0"></canvas><div id="curtain"><h2 id="title">午夜最后一曲</h2><p id="story">正在装配音乐盒…</p><button id="action" hidden>转动钥匙</button></div></section>
-<footer><strong id="chapter">圣诞夜</strong><span id="hint">音乐盒剧场</span><small>WASD / 方向键　移动　·　空格　跳跃　·　J　下砸　·　Esc　暂停</small></footer></main>
-<script>function fail(e){document.querySelector('#curtain').hidden=false;document.querySelector('#title').textContent='舞台未能启动';document.querySelector('#story').textContent=String(e);document.querySelector('#action').hidden=true}window.addEventListener('error',e=>fail(e.message||('资源加载失败 '+(e.target.src||''))),true);window.addEventListener('unhandledrejection',e=>fail(e.reason))</script><script src="/ink/dist/ink-studio.browser.js"></script><script type="module" src="main.js"></script></html>
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" /><title>
+    胡桃夹子 · 午夜最后一曲
+  </title>
+  <link rel="stylesheet" href="style.css" />
+  <main>
+    <header>
+      <div class="crest">♜</div>
+      <h1>胡桃夹子 <i>午夜最后一曲</i></h1>
+      <button id="skip" hidden>跳过序幕</button><button id="sound">声音 开</button
+      ><button id="pause" disabled>暂停</button><button id="restart" disabled>重新开始</button>
+    </header>
+    <section>
+      <canvas id="view" aria-label="音乐盒玩具舞台" tabindex="0"></canvas>
+      <div id="curtain">
+        <h2 id="title">午夜最后一曲</h2>
+        <p id="story">正在装配音乐盒…</p>
+        <button id="action" hidden>转动钥匙</button>
+      </div>
+    </section>
+    <footer>
+      <strong id="chapter">圣诞夜</strong><span id="hint">音乐盒剧场</span
+      ><small>WASD / 方向键　移动　·　空格　跳跃　·　J　下砸　·　Esc　暂停</small>
+    </footer>
+  </main>
+  <script>
+    function fail(e) {
+      document.querySelector('#curtain').hidden = false;
+      document.querySelector('#title').textContent = '舞台未能启动';
+      document.querySelector('#story').textContent = String(e);
+      document.querySelector('#action').hidden = true;
+    }
+    window.addEventListener(
+      'error',
+      (e) => fail(e.message || '资源加载失败 ' + (e.target.src || '')),
+      true,
+    );
+    window.addEventListener('unhandledrejection', (e) => fail(e.reason));
+  </script>
+  <script src="/ink/dist/ink-studio.browser.js"></script>
+  <script type="module" src="main.js"></script>
+</html>
