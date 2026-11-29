@@ -8,6 +8,7 @@ const B=makeBuilder(1224,palette);
 const stage=buildStage(B),start=B.count(),player=makePlayer(B,stage);
 const world=B.finish({cam:{target:[1,.8,0],dist:15,yaw:0,pitch:.48},radius:28,fog:{c:0,start:.8,max:.12},look:{clean:true,native:true,pixel:true}});
 player.hero.bind(world,start);
+const pose=stage.bind(world);
 const held=new Set(),pressed=new Set();
 let game,mode,time,lag,last;
 const camera={...world.cam,target:[1,.8,0]};
@@ -33,15 +34,16 @@ function tick(dt){
   const down=(...codes)=>Number(codes.some(k=>held.has(k)));
   const x=down('KeyD','ArrowRight')-down('KeyA','ArrowLeft'),z=down('KeyS','ArrowDown')-down('KeyW','ArrowUp');
   const n=Math.max(1,Math.hypot(x,z));
+  stage.animate(pose,game,time,player.st);
   const contact=player.step(dt,time,{move:x/n,mz:z/n,jump:pressed.has('Space'),jumpHeld:held.has('Space'),attack:pressed.has('KeyJ')});pressed.clear();
-  if(player.st.y< -4){player.reset();clear();}
-  game.update(contact);
+  if(player.st.y< -4){game.retry();player.reset(...game.checkpoint);clear();camera.target=[player.st.x,player.st.y+1,player.st.z];}
+  game.update(contact,player.st,time,dt);
   $('chapter').textContent=game.chapter;$('hint').textContent=game.hint;
   const st=player.st;
   [st.x+.6,st.ground?st.y+.85:st.gh< -4?st.y:st.gh+1,st.z].forEach((v,i)=>camera.target[i]+=(v-camera.target[i])*.065);
   if(game.phase==='complete'){mode='end';clear();overlay('齿轮已咬合','第一枚机关销已压回原位。','重新开始');}
 }
-export function snapshot(){return {mode,time,phase:game.phase,x:player.st.x,y:player.st.y,z:player.st.z,ground:player.st.ground};}
+export function snapshot(){return {mode,time,phase:game.phase,x:player.st.x,y:player.st.y,z:player.st.z,ground:player.st.ground,lift:stage.surfaces.find(s=>s.id==='lift').z};}
 function draw(now){
   if(mode==='error')return;
   lag+=last===undefined?0:Math.min(.1,(now-last)/1000);last=now;

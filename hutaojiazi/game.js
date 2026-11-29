@@ -1,4 +1,40 @@
+const captions={
+  wake:['醒来','沿右侧积木跳上红鼓，借鼓声跃向音乐盒。'],
+  stage:['接通舞台','登上右侧音乐盒，跳起后按 J，把黄铜销砸进底座。'],
+  mechanism:['走进机芯','向画面深处走，搭蓝色转盘到对岸，压下第二枚销。'],
+  climb:['顶盖开启','向左跳过两枚绿色踏板，到顶盖找鼠王。'],
+  boss:['取回发条','跳上王冠，瞄准金扣下砸。'],
+  pickup:['王冠散落','走到王冠中央拾取发条。'],
+  return:['缎带归途','沿红缎带向右下方返回中央音乐盒。'],
+  finale:['最后一曲','发条已入槽。跳起，再下砸一次，让音乐响起。'],
+  complete:['晨光','音乐盒再次奏响。']
+};
 export function makeGame(){
-  return {phase:'stage',chapter:'接通舞台',hint:'向右跳上金销，按住空格起跳，在高处按 J 下砸。',
-    update(contact){if(contact?.id==='pin' && contact.stomp)this.phase='complete';}};
+  return {phase:'wake',checkpoint:[0,0],motion:0,bounce:-2,impact:-2,
+    get chapter(){return captions[this.phase][0];},get hint(){return captions[this.phase][1];},
+    update(contact,st,t,dt){
+      this.motion+=dt*(this.phase==='mechanism'?1:-1);
+      if(contact?.id==='drum'){
+        st.vy=12;st.ground=false;st.cut=true;st.launch=0;this.bounce=t;
+        if(this.phase==='wake')this.phase='stage';
+      }
+      if(contact?.stomp)this.impact=t;
+      const hit=id=>contact?.stomp && contact.id===id;
+      switch(this.phase){
+        case 'stage':
+          if(st.ground && st.x>8)this.checkpoint=[8.6,0];
+          if(hit('pin')){this.phase='mechanism';this.checkpoint=[10,-1.4];this.motion=0;}break;
+        case 'mechanism':
+          if(hit('pin2')){this.phase='climb';this.checkpoint=[10,-10];}break;
+        case 'climb':
+          if(st.ground && st.x<3.8 && st.y>=4.44){this.phase='boss';this.checkpoint=[3.25,-10];}break;
+        case 'boss':if(hit('crown'))this.phase='pickup';break;
+        case 'pickup':
+          if(st.ground && Math.hypot(st.x-.45,st.z+10)<.7){this.phase='return';this.checkpoint=[2.5,-8.5];}break;
+        case 'return':if(st.ground && Math.hypot(st.x-10,st.z)<.85)this.phase='finale';break;
+        case 'finale':if(hit('pin'))this.phase='complete';break;
+      }
+    },
+    retry(){this.motion=0;this.impact=this.bounce=-2;}
+  };
 }
