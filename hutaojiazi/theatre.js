@@ -186,14 +186,8 @@ export function dressStage(B, group, c) {
   });
 }
 export function poseTheatre(pose, g, t, st, stage) {
-  const open = g.phase === 'boss' && g.boss.state === 'stuck';
-  for (const side of [-1, 1])
-    pose(
-      'lock' + side,
-      open ? side * 0.42 : 0,
-      ['pickup', 'return', 'finale', 'complete'].includes(g.phase) ? -40 : 0,
-      0,
-    );
+  const vacated = ['climb', 'return', 'finale', 'complete'].includes(g.phase);
+  for (const side of [-1, 1]) pose('lock' + side, 0, vacated ? -40 : 0, 0);
   const fixed = ['pickup', 'return', 'finale', 'complete'].includes(g.phase);
   const final = g.phase === 'complete',
     active = !['wake', 'stage'].includes(g.phase);
@@ -209,16 +203,17 @@ export function poseTheatre(pose, g, t, st, stage) {
   pose(
     'mouse',
     fixed ? -1.6 : 0,
-    fixed ? -1 : 0,
+    fixed || g.phase === 'climb' ? -25 : 0,
     fixed ? -1.35 : 0,
     g.phase === 'boss' ? Math.sin(t * 4) * 0.11 : 0,
   );
-  for (let i = 0; i < 3; i++) pose('tooth' + i, 0, fixed || i < g.boss.round - 1 ? -45 : 0);
+  for (let i = 0; i < 3; i++)
+    pose('tooth' + i, 0, fixed || g.phase === 'climb' || i < g.boss.round - 1 ? -45 : 0);
   const carried = ['return', 'finale'].includes(g.phase);
   pose(
     'spring',
     carried ? st.x - 0.45 : final ? 9.55 : 0,
-    carried ? st.y - 4.35 : final ? -3.7 : fixed ? -0.62 : Math.sin(t * 3) * 0.04,
+    carried ? st.y - 4.35 : final ? -3.7 : vacated ? -32 : Math.sin(t * 3) * 0.04,
     carried ? st.z + 10 : final ? 10 : 0,
     t * 0.9,
   );

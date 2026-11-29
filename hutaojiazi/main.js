@@ -10,18 +10,92 @@ const $ = (id) => document.getElementById(id),
 if (typeof KIT === 'undefined' || typeof KIT.character !== 'function')
   throw Error('Ink Studio 角色工具未加载，请检查本地完整版 dist/ink-studio.browser.js。');
 const renderer = createRenderer(canvas, { toolkit: { KIT, PixelLook } });
-const B = makeBuilder(1224, palette, { renderMetadata: false });
-const stage = buildStage(B),
-  start = B.count(),
-  player = makePlayer(B, stage);
-const world = B.finish({
-  cam: { target: [1, 0.8, 0], dist: 15, yaw: 0, pitch: 0.48 },
-  radius: 28,
-  fog: { c: 0, start: 0.8, max: 0.12 },
-  look: { clean: true, native: true, pixel: true },
-});
-player.hero.bind(world, start);
-const pose = stage.bind(world);
+function buildScene(build, colors) {
+  const B = makeBuilder(1224, colors, { renderMetadata: false }),
+    stage = build(B),
+    start = B.count(),
+    player = makePlayer(B, stage);
+  const world = B.finish({
+    cam: { target: [1, 0.8, 0], dist: 15, yaw: 0, pitch: 0.48 },
+    radius: 34,
+    fog: { c: 0, start: 0.8, max: 0.12 },
+    look: { clean: true, native: true, pixel: true },
+  });
+  player.hero.bind(world, start);
+  return { stage, start, player, world, pose: stage.bind(world) };
+}
+const home = buildScene(buildStage, palette);
+let { stage, start, player, world, pose } = home,
+  arena,
+  loading,
+  transition;
+function activate(scene) {
+  ({ stage, start, player, world, pose } = scene);
+  painted = '';
+}
+function preload() {
+  if (!loading)
+    loading = import('./arena.js')
+      .then(({ buildArena }) => {
+        arena = buildScene(buildArena, [
+          0x090817,
+          ...palette.slice(1),
+          0x151323,
+          0x25203d,
+          0x393352,
+          0x524765,
+          0x766482,
+        ]);
+      })
+      .catch((err) => {
+        mode = 'error';
+        canvas.style.clipPath = '';
+        fail('钟盘场景加载失败：' + err.message);
+      });
+}
+function crossing(direction) {
+  clear();
+  transition = { direction, age: 0, switched: false };
+  mode = 'cross';
+  caption('');
+}
+function cross(dt) {
+  const tr = transition;
+  tr.age += dt;
+  if (tr.age >= 0.58 && !tr.switched) {
+    if (tr.direction === 'enter' && !arena) {
+      tr.age = 0.58;
+      return;
+    }
+    const entering = tr.direction === 'enter';
+    activate(entering ? arena : home);
+    game.phase = entering ? 'boss' : 'return';
+    game.checkpoint = entering ? [5.1, 0] : [2.9, -7.7];
+    stage.animate(pose, game, time, player.st);
+    player.reset(...game.checkpoint);
+    player.st.born = 1;
+    player.hero.update(dt, { move: 0, mz: 0 }, time);
+    camera.target = entering ? [0, 2.05, -1.6] : [3.7, 4.7, -7.2];
+    camera.dist = entering ? 29 : 19;
+    tr.switched = true;
+  }
+  const aperture = Math.min(1, Math.abs(tr.age - 0.58) / 0.56);
+  if (tr.direction === 'enter') {
+    const points = Array.from({ length: 64 }, (_, i) => {
+      const a = (i * Math.PI) / 32 + tr.age * 0.38,
+        r = aperture * (i % 4 === 0 || i % 4 === 3 ? 84 : 95);
+      return 50 + r * Math.cos(a) + '% ' + (52 + r * Math.sin(a)) + '%';
+    });
+    canvas.style.clipPath = 'polygon(' + points.join(',') + ')';
+  } else {
+    const margin = (1 - aperture) * 51;
+    canvas.style.clipPath = 'inset(' + margin + '% 0)';
+  }
+  if (tr.age > 1.35) {
+    canvas.style.clipPath = '';
+    play('play');
+  }
+}
 const held = new Set(),
   pressed = new Set();
 let game,
@@ -34,7 +108,7 @@ let game,
   noticeUntil = 0,
   notice = '',
   painted = '';
-const running = () => ['play', 'intro', 'bow'].includes(mode);
+const running = () => ['play', 'intro', 'bow', 'cross'].includes(mode);
 const camera = { ...world.cam, target: [1, 0.8, 0] };
 function clear() {
   held.clear();
@@ -42,7 +116,8 @@ function clear() {
   lag = 0;
   last = undefined;
 }
-let lastCue = '', cueUntil = 0;
+let lastCue = '',
+  cueUntil = 0;
 function caption(message, duration = 5) {
   if (message !== lastCue) {
     lastCue = message;
@@ -63,6 +138,9 @@ function overlay(title, story, action) {
 }
 function restart() {
   clear();
+  activate(home);
+  transition = null;
+  canvas.style.clipPath = '';
   game = makeGame();
   time = sceneTime = noticeUntil = 0;
   music.reset();
@@ -77,7 +155,11 @@ function restart() {
   player.st.born = 1;
   player.hero.update(1 / 60, { move: 0, mz: 0 }, 0);
   document.querySelector('section').classList.remove('dawn');
-  overlay('午夜最后一曲', '圣诞夜，女孩的音乐盒少了一根发条。按 Esc 可暂停、查看提示或跳过序幕。', '转动钥匙');
+  overlay(
+    '午夜最后一曲',
+    '圣诞夜，女孩的音乐盒少了一根发条。按 Esc 可暂停、查看提示或跳过序幕。',
+    '转动钥匙',
+  );
   lastCue = '';
 }
 function play(next) {
@@ -127,7 +209,10 @@ $('action').onclick = () => {
   unlock();
   begin();
 };
-$('skip').onclick = () => { unlock(); finishIntro(); };
+$('skip').onclick = () => {
+  unlock();
+  finishIntro();
+};
 $('sound').onclick = () => {
   unlock();
   $('sound').textContent = music.toggle() ? '声音 开' : '声音 关';
@@ -172,6 +257,10 @@ canvas.addEventListener('webglcontextlost', (e) => {
 });
 function tick(dt) {
   time += dt;
+  if (mode === 'cross') {
+    cross(dt);
+    return;
+  }
   if (mode === 'intro' || mode === 'bow') {
     sceneTime += dt;
     const intro = mode === 'intro';
@@ -232,6 +321,11 @@ function tick(dt) {
     stNow.z += dt * 0.72;
   }
   const result = game.update(contact, stNow, time, dt, support);
+  if (game.phase === 'climb') preload();
+  if (result === 'enter' || result === 'leave') {
+    crossing(result);
+    return;
+  }
   if (stNow.y < -4 || result === 'fail' || result === 'retreat') {
     if (result !== 'retreat') {
       game.retry();
@@ -243,13 +337,15 @@ function tick(dt) {
     camera.target = [stNow.x, stNow.y + 1, stNow.z];
   }
   music.step(time, game, contact);
-  poseTheatre(pose, game, time, player.st, stage);
+  if (world === home.world) poseTheatre(pose, game, time, player.st, stage);
   const hint = game.phase === 'wake' ? '方向键或 WASD 移动，按住空格跳上右侧红鼓。' : game.hint;
   caption(time < noticeUntil ? notice : hint);
   const st = player.st;
-  [st.x + 0.6, st.ground ? st.y + 0.85 : st.gh < -4 ? st.y : st.gh + 1, st.z].forEach(
-    (v, i) => (camera.target[i] += (v - camera.target[i]) * 0.065),
-  );
+  const follow =
+    world !== home.world
+      ? [st.x * 0.16, 2.2, -1.45 + st.z * 0.13]
+      : [st.x + 0.6, st.ground ? st.y + 0.85 : st.gh < -4 ? st.y : st.gh + 1, st.z];
+  follow.forEach((v, i) => (camera.target[i] += (v - camera.target[i]) * 0.065));
   if (game.phase === 'complete') {
     sceneTime = 0;
     mode = 'bow';
@@ -269,7 +365,8 @@ export function snapshot() {
     y: player.st.y,
     z: player.st.z,
     ground: player.st.ground,
-    lift: stage.surfaces.find((s) => s.id === 'lift').z,
+    scene: world === home.world ? 'home' : 'dial',
+    lift: home.stage.surfaces.find((s) => s.id === 'lift').z,
     boss: { state, age, round, mounted },
     retries: game.retries,
   };
@@ -283,7 +380,7 @@ function draw(now) {
     tick(1 / 60);
   }
   if (!running()) lag = 0;
-  const height = 240,
+  const height = world === home.world ? 240 : 320,
     width = Math.max(1, Math.round((height * canvas.clientWidth) / canvas.clientHeight));
   const key = [mode, time, width, height].join('/');
   if (key !== painted) {
@@ -294,7 +391,7 @@ function draw(now) {
       height,
       time,
       changedRows: [...stage.dirtyRows],
-      colored: false,
+      colored: world !== home.world,
       dither: 0,
       stepAnimation: false,
       damp: false,
