@@ -6,6 +6,7 @@ const melody = [
 export function musicBox() {
   let ctx,
     gain,
+    previousMove = '',
     lastBeat = -1,
     enabled = true;
   function tone(note, duration = 0.55, volume = 0.11, type = 'sine') {
@@ -48,6 +49,15 @@ export function musicBox() {
       lastBeat = -1;
     },
     step(t, g, contact) {
+      const move = g.phase === 'boss' ? g.boss.state : '';
+      if (move !== previousMove) {
+        if (move === 'stuck') {
+          tone(43, 0.24, 0.24, 'triangle');
+          tone(83, 0.32, 0.06);
+        }
+        if (move === 'hurt') tone(88, 0.54, 0.16);
+        previousMove = move;
+      }
       if (contact)
         tone(
           contact.stomp ? 47 : contact.id === 'drum' ? 55 : 43,

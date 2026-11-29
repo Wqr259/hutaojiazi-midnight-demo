@@ -13,7 +13,7 @@ export const palette = [
   0x37765f, 0x609675, 0x905344, 0xc78461, 0xf1af83, 0xffdab0, 0x7f7890, 0xbab0bc, 0xe1d8ca, 0xfff2d5,
 ];
 import { makeSurfaces } from './surfaces.js';
-import { clockGlass } from './glass.js';
+
 import { dressStage } from './theatre.js';
 export function buildStage(B) {
   const space = makeSurfaces(B);
@@ -36,7 +36,12 @@ export function buildStage(B) {
   ];
   disc('arena', 0.45, 4.45, -10, 3.65, 1, c.red);
   group('portal', 1.25, 4.45, -10.5, () => {
-    clockGlass(B, 1.25, 6.55, -10.5, 1.55);
+    for (let i = 0; i < 72; i++) {
+      const a = (i * Math.PI) / 36;
+      B.iso(1.25 + 1.22 * Math.cos(a), 6.33 + 1.22 * Math.sin(a), -10.5, 0.14, B.P[i % 6 ? 7 : 9], 3);
+    }
+    B.ball(1.25, 6.33, -10.53, 0.95, 0.95, 0.15, 220, c.wood, { hollow: true });
+    B.ball(1.25, 6.22, -10.32, 0.48, 0.49, 0.12, 100, [1, 1, 1, 1], { hollow: true });
     B.box(1.25, 4.45, -10.48, 1.65, 1.55, 0.22, c.gold);
     B.box(1.25, 4.45, -10.3, 0.77, 1.48, 0.16, [1, 1, 1, 1]);
   });

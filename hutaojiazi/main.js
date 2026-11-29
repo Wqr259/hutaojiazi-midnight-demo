@@ -70,13 +70,13 @@ function cross(dt) {
     const entering = tr.direction === 'enter';
     activate(entering ? arena : home);
     game.phase = entering ? 'boss' : 'return';
-    game.checkpoint = entering ? [5.1, 0] : [2.9, -7.7];
+    game.checkpoint = entering ? [0, 8.6] : [2.9, -7.7];
     stage.animate(pose, game, time, player.st);
     player.reset(...game.checkpoint);
     player.st.born = 1;
     player.hero.update(dt, { move: 0, mz: 0 }, time);
-    camera.target = entering ? [0, 2.05, -1.6] : [3.7, 4.7, -7.2];
-    camera.dist = entering ? 29 : 19;
+    camera.target = entering ? [0, 1.2, 2.2] : [3.7, 4.7, -7.2];
+    camera.dist = entering ? 24 : 19;
     tr.switched = true;
   }
   const aperture = Math.min(1, Math.abs(tr.age - 0.58) / 0.56);
@@ -326,12 +326,10 @@ function tick(dt) {
     crossing(result);
     return;
   }
-  if (stNow.y < -4 || result === 'fail' || result === 'retreat') {
-    if (result !== 'retreat') {
-      game.retry();
-      notice = '发条倒转 · 回到检查点';
-      noticeUntil = time + 1.3;
-    }
+  if (stNow.y < -4 || result === 'fail') {
+    game.retry();
+    notice = '发条倒转 · 回到检查点';
+    noticeUntil = time + 1.3;
     player.reset(...game.checkpoint);
     clear();
     camera.target = [stNow.x, stNow.y + 1, stNow.z];
@@ -339,11 +337,11 @@ function tick(dt) {
   music.step(time, game, contact);
   if (world === home.world) poseTheatre(pose, game, time, player.st, stage);
   const hint = game.phase === 'wake' ? '方向键或 WASD 移动，按住空格跳上右侧红鼓。' : game.hint;
-  caption(time < noticeUntil ? notice : hint);
+  caption(time < noticeUntil ? notice : game.phase === 'boss' && game.boss.round === 1 ? '' : hint);
   const st = player.st;
   const follow =
     world !== home.world
-      ? [st.x * 0.16, 2.2, -1.45 + st.z * 0.13]
+      ? [st.x * 0.55 + game.boss.x * 0.19, 1.1, st.z * 0.52 + game.boss.z * 0.24]
       : [st.x + 0.6, st.ground ? st.y + 0.85 : st.gh < -4 ? st.y : st.gh + 1, st.z];
   follow.forEach((v, i) => (camera.target[i] += (v - camera.target[i]) * 0.065));
   if (game.phase === 'complete') {
@@ -356,7 +354,7 @@ function tick(dt) {
   }
 }
 export function snapshot() {
-  const { state, age, round, mounted } = game.boss;
+  const { state, age, round, x: kingX, z: kingZ } = game.boss;
   return {
     mode,
     time,
@@ -367,7 +365,7 @@ export function snapshot() {
     ground: player.st.ground,
     scene: world === home.world ? 'home' : 'dial',
     lift: home.stage.surfaces.find((s) => s.id === 'lift').z,
-    boss: { state, age, round, mounted },
+    boss: { state, age, round, x: kingX, z: kingZ, clasp: game.boss.clasp },
     retries: game.retries,
   };
 }

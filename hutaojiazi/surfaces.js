@@ -24,7 +24,7 @@ export function makeSurfaces(B) {
   }
   function bind(world) {
     const rest = world.data.slice(0, B.count() * 16);
-    return (id, dx = 0, dy = 0, dz = 0, angle = 0, bornAt, scale = 1) => {
+    return (id, dx = 0, dy = 0, dz = 0, angle = 0, bornAt, scale = 1, pitch = 0) => {
       const g = groups.get(id);
       if (
         !g ||
@@ -34,20 +34,25 @@ export function makeSurfaces(B) {
           g.last[2] === dz &&
           g.last[3] === angle &&
           g.last[4] === bornAt &&
-          g.last[5] === scale)
+          g.last[5] === scale &&
+          g.last[6] === pitch)
       )
         return;
-      g.last = [dx, dy, dz, angle, bornAt, scale];
+      g.last = [dx, dy, dz, angle, bornAt, scale, pitch];
       for (let row = g.first >> 9; row <= (g.end - 1) >> 9; row++) dirtyRows.add(row);
       const [x, y, z] = g.origin,
         cos = Math.cos(angle),
-        sin = Math.sin(angle);
+        sin = Math.sin(angle),
+        cp = Math.cos(pitch),
+        sp = Math.sin(pitch);
       for (let j = g.first; j < g.end; j++) {
         const k = j * 16,
           rx = rest[k] - x,
-          rz = rest[k + 2] - z;
+          ry = rest[k + 1] - y,
+          rz0 = rest[k + 2] - z,
+          rz = rz0 * cp + ry * sp;
         world.data[k] = x + dx + (rx * cos - rz * sin) * scale;
-        world.data[k + 1] = rest[k + 1] + dy;
+        world.data[k + 1] = y + dy + ry * cp - rz0 * sp;
         if (bornAt !== undefined) world.data[k + 15] = bornAt;
         world.data[k + 2] = z + dz + (rx * sin + rz * cos) * scale;
       }
