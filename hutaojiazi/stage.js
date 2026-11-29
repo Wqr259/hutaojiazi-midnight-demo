@@ -35,6 +35,15 @@ export function buildStage(B){
   const steps=[disc('lid1',6.85,3.24,-10,.95,.5,c.pine),disc('lid2',4.95,3.88,-10,.9,.52,c.pine)];
   disc('arena',.45,4.45,-10,3.65,1,c.red);
   const crown=disc('crown',.45,5.43,-10,.75,.9,c.gold);
+  const hand={id:'hand',x:2.41,y:5.06,z:-10,w:2.94,d:.8,active:false};
+  surfaces.push(hand);
+  group('hand',.45,4.45,-10,()=>{
+    B.box(hand.x,4.61,-10,hand.w,.22,.58,c.red,{s:.11});
+    B.box(hand.x,4.83,-10,hand.w,.04,.19,c.gold,{s:.1});
+  });
+  let flip;
+  group('flip',3.63,4.72,-10,()=>{flip=platform('flip',3.63,4.72,-10,.76,.96,c.blue,.26);});
+  for(const dz of [-.51,.51])B.box(3.63,4.45,-10+dz,.73,.19,.14,c.gold);
   const ribbon=[];
   for(let i=0;i<7;i++){
     const x=2.9+i*.95,z=-7.7+i*1.02,y=4.23-i*.31;
@@ -67,6 +76,11 @@ export function buildStage(B){
     pin2.y=upper?2.64:2.89;pose('pin2',0,pin2.y-2.89);
     for(const s of steps){s.active=upper;pose(s.id,0,upper?0:-40);}
     for(const s of ribbon){s.active=['return','finale','complete'].includes(g.phase);pose(s.id,0,s.active?0:-40);}
+    const fight=g.phase==='boss',stuck=fight && g.boss.state==='stuck';
+    hand.active=stuck;flip.active=stuck && g.boss.round===3;
+    pose('hand',0,fight?(stuck?.19:0):-40,0,g.boss.angle);
+    pose('flip',0,flip.active?0:-40);
+    crown.y=fight?6.14:5.43;pose('crown',0,crown.y-5.43);
     pose('drum',0,-.14*Math.sin(Math.PI*Math.min(1,(t-g.bounce)/.32)));
   }
   function surface(x,z,ceiling=Infinity){

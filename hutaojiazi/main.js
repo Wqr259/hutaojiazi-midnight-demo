@@ -36,14 +36,19 @@ function tick(dt){
   const n=Math.max(1,Math.hypot(x,z));
   stage.animate(pose,game,time,player.st);
   const contact=player.step(dt,time,{move:x/n,mz:z/n,jump:pressed.has('Space'),jumpHeld:held.has('Space'),attack:pressed.has('KeyJ')});pressed.clear();
-  if(player.st.y< -4){game.retry();player.reset(...game.checkpoint);clear();camera.target=[player.st.x,player.st.y+1,player.st.z];}
-  game.update(contact,player.st,time,dt);
+  const stNow=player.st;
+  const support=stage.surface(stNow.x,stNow.z,stNow.y+.04)?.id;
+  const result=game.update(contact,stNow,time,dt,support);
+  if(stNow.y< -4 || result==='fail' || result==='retreat'){
+    if(result!=='retreat')game.retry();
+    player.reset(...game.checkpoint);clear();camera.target=[stNow.x,stNow.y+1,stNow.z];
+  }
   $('chapter').textContent=game.chapter;$('hint').textContent=game.hint;
   const st=player.st;
   [st.x+.6,st.ground?st.y+.85:st.gh< -4?st.y:st.gh+1,st.z].forEach((v,i)=>camera.target[i]+=(v-camera.target[i])*.065);
   if(game.phase==='complete'){mode='end';clear();overlay('齿轮已咬合','第一枚机关销已压回原位。','重新开始');}
 }
-export function snapshot(){return {mode,time,phase:game.phase,x:player.st.x,y:player.st.y,z:player.st.z,ground:player.st.ground,lift:stage.surfaces.find(s=>s.id==='lift').z};}
+export function snapshot(){const {state,age,round,mounted}=game.boss;return {mode,time,phase:game.phase,x:player.st.x,y:player.st.y,z:player.st.z,ground:player.st.ground,lift:stage.surfaces.find(s=>s.id==='lift').z,boss:{state,age,round,mounted},retries:game.retries};}
 function draw(now){
   if(mode==='error')return;
   lag+=last===undefined?0:Math.min(.1,(now-last)/1000);last=now;

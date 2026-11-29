@@ -1,3 +1,4 @@
+import {makeBoss} from './boss.js';
 const captions={
   wake:['醒来','沿右侧积木跳上红鼓，借鼓声跃向音乐盒。'],
   stage:['接通舞台','登上右侧音乐盒，跳起后按 J，把黄铜销砸进底座。'],
@@ -11,8 +12,9 @@ const captions={
 };
 export function makeGame(){
   return {phase:'wake',checkpoint:[0,0],motion:0,bounce:-2,impact:-2,
-    get chapter(){return captions[this.phase][0];},get hint(){return captions[this.phase][1];},
-    update(contact,st,t,dt){
+    boss:makeBoss(),retries:0,
+    get chapter(){return captions[this.phase][0];},get hint(){return this.phase==='boss'?this.boss.hint:captions[this.phase][1];},
+    update(contact,st,t,dt,support){
       this.motion+=dt*(this.phase==='mechanism'?1:-1);
       if(contact?.id==='drum'){
         st.vy=12;st.ground=false;st.cut=true;st.launch=0;this.bounce=t;
@@ -28,13 +30,19 @@ export function makeGame(){
           if(hit('pin2')){this.phase='climb';this.checkpoint=[10,-10];}break;
         case 'climb':
           if(st.ground && st.x<3.8 && st.y>=4.44){this.phase='boss';this.checkpoint=[3.25,-10];}break;
-        case 'boss':if(hit('crown'))this.phase='pickup';break;
+        case 'boss':{
+          const result=this.boss.step(dt,st,contact,support);
+          if(result==='fail')return 'fail';
+          if(result==='hit')return 'retreat';
+          if(result==='won')this.phase='pickup';
+          break;
+        }
         case 'pickup':
           if(st.ground && Math.hypot(st.x-.45,st.z+10)<.7){this.phase='return';this.checkpoint=[2.5,-8.5];}break;
         case 'return':if(st.ground && Math.hypot(st.x-10,st.z)<.85)this.phase='finale';break;
         case 'finale':if(hit('pin'))this.phase='complete';break;
       }
     },
-    retry(){this.motion=0;this.impact=this.bounce=-2;}
+    retry(){this.retries++;this.motion=0;this.impact=this.bounce=-2;if(this.phase==='boss')this.boss=makeBoss();}
   };
 }
