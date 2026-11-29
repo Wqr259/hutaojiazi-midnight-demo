@@ -132,7 +132,7 @@ export function buildArena(B) {
       B.iso(B.rr(-0.8, 0.8), B.rr(0, 0.75), B.rr(-0.45, 0.45), 0.05, B.P[i % 2 ? 8 : 5], 2);
   });
   sculptKing(B, group);
-  const cap = { id: 'crown', x: 0, z: 0, y: 0, w: 1.12, d: 1.12, round: true, active: false };
+  const cap = { id: 'crown', x: 0, z: 0, y: 0, w: 2.0, d: 2.0, round: true, active: false };
   surfaces.push(cap);
   group('wave', 0, 0, 0, () => {
     for (let j = 0; j < 152; j++) {
