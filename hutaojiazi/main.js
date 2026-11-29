@@ -42,7 +42,19 @@ function clear() {
   lag = 0;
   last = undefined;
 }
+let lastCue = '', cueUntil = 0;
+function caption(message, duration = 5) {
+  if (message !== lastCue) {
+    lastCue = message;
+    cueUntil = time + duration;
+    $('hint').textContent = message;
+  }
+  $('hint').classList.toggle('visible', time < cueUntil);
+}
 function overlay(title, story, action) {
+  $('hint').classList.remove('visible');
+  $('options').hidden = $('controls').hidden = mode !== 'pause';
+  $('skip').hidden = mode !== 'pause' || resumeMode !== 'intro';
   $('curtain').hidden = false;
   $('title').textContent = title;
   $('story').textContent = story;
@@ -65,16 +77,14 @@ function restart() {
   player.st.born = 1;
   player.hero.update(1 / 60, { move: 0, mz: 0 }, 0);
   document.querySelector('section').classList.remove('dawn');
-  overlay('午夜最后一曲', '圣诞夜，女孩的音乐盒少了一根发条。', '转动钥匙');
-  $('chapter').textContent = '圣诞夜';
-  $('hint').textContent = '音乐盒剧场';
-  $('skip').hidden = true;
+  overlay('午夜最后一曲', '圣诞夜，女孩的音乐盒少了一根发条。按 Esc 可暂停、查看提示或跳过序幕。', '转动钥匙');
+  lastCue = '';
 }
 function play(next) {
   clear();
   mode = next;
   $('curtain').hidden = true;
-  $('skip').hidden = mode !== 'intro';
+
   canvas.focus();
 }
 function begin() {
@@ -96,7 +106,7 @@ function pause() {
     clear();
     music.suspend();
     $('skip').hidden = true;
-    overlay('幕间休息', '音乐盒已暂停。', '继续演奏');
+    overlay('幕间休息', resumeMode === 'play' ? game.hint : '音乐盒已暂停。', '继续演奏');
   } else if (mode === 'pause') {
     unlock();
     play(resumeMode);
@@ -117,14 +127,12 @@ $('action').onclick = () => {
   unlock();
   begin();
 };
-$('skip').onclick = finishIntro;
+$('skip').onclick = () => { unlock(); finishIntro(); };
 $('sound').onclick = () => {
   unlock();
   $('sound').textContent = music.toggle() ? '声音 开' : '声音 关';
 };
-$('pause').onclick = pause;
 $('restart').onclick = restart;
-$('pause').disabled = $('restart').disabled = false;
 window.addEventListener('keydown', (e) => {
   if (e.code === 'Escape' && !e.repeat) {
     pause();
@@ -178,8 +186,7 @@ function tick(dt) {
         : [5.9, 5.75, -14];
     focus.forEach((v, i) => (camera.target[i] += (v - camera.target[i]) * 0.048));
     camera.dist += ((intro ? 16 : sceneTime < 8 ? 17 : 11) - camera.dist) * 0.025;
-    $('chapter').textContent = intro ? '序幕 · 圣诞夜' : '终曲 · 天亮了';
-    $('hint').textContent = intro
+    const line = intro
       ? sceneTime < 2.1
         ? '女孩睡着了。玩偶只跳了半支舞。'
         : sceneTime < 4.8
@@ -188,6 +195,7 @@ function tick(dt) {
       : sceneTime < 8
         ? '齿轮、鼓面和玩偶，终于跟上了同一支曲子。'
         : '女孩醒来，伸手转动钥匙。这次，曲子没有停。';
+    caption(line, 4);
     if (intro && sceneTime < 1.5) music.step(sceneTime, game);
     if (!intro) {
       game.motion += dt;
@@ -236,8 +244,8 @@ function tick(dt) {
   }
   music.step(time, game, contact);
   poseTheatre(pose, game, time, player.st, stage);
-  $('chapter').textContent = game.chapter;
-  $('hint').textContent = time < noticeUntil ? notice : game.hint;
+  const hint = game.phase === 'wake' ? '方向键或 WASD 移动，按住空格跳上右侧红鼓。' : game.hint;
+  caption(time < noticeUntil ? notice : hint);
   const st = player.st;
   [st.x + 0.6, st.ground ? st.y + 0.85 : st.gh < -4 ? st.y : st.gh + 1, st.z].forEach(
     (v, i) => (camera.target[i] += (v - camera.target[i]) * 0.065),
