@@ -17,13 +17,32 @@ export function dressRoom(B, group, c) {
       3,
     );
   };
-  // Two walls, a sideboard top and front drawers establish a single furniture-scale corner.
-  box(4, -12, -8, 38, 3.7, 38, c.wood, { s: 0.53 });
-  box(4, -8.5, -8, 38.7, 0.35, 38.7, c.wood, { s: 0.49 });
-  box(4, -8.7, 11.25, 38.5, 0.2, 0.23, c.gold);
-  for (const x of [-5, 12]) {
-    box(x, -11.7, 11, 15.8, 2.7, 0.23, c.wood);
-    oval(x, -10.2, 11.29, 0.78, 0.32, 0.25, c.gold);
+  // Staggered floorboards continue below both pieces of furniture.
+  const floorY = -15;
+  box(16, floorY - 0.24, -7, 68, 0.24, 66, c.wood, {
+    s: 0.43,
+    skip: ['front', 'back', 'left', 'right'],
+    col: (_face, _u, _v, [x, , z]) => {
+      const row = Math.floor((z + 40) / 3.6);
+      const along = x + 30 + (row % 3) * 5.8;
+      const end = Math.floor(along / 17);
+      const underBed = x > 1 && x < 32 && z < -25.5;
+      const underCabinet = x < 18.4 && z < 5 && z > -28;
+      if ((z + 40) % 3.6 < 0.38 || along % 17 < 0.43) return 2;
+      if (underBed || underCabinet) return 3;
+      return (end + row * 2) % 4 === 0 ? 4 : 3;
+    },
+  });
+  // A projecting lip casts a dark band above the inset drawer fronts.
+  box(1.1, -13.3, -12, 31.6, 4.8, 32, c.wood, { s: 0.47 });
+  box(1.1, -8.8, -12, 32.6, 0.65, 32.9, c.wood, { s: 0.39 });
+  box(1.1, -9.06, 4.1, 32.0, 0.25, 0.3, c.wood, { col: () => 2 });
+  for (const x of [-6.55, 8.75]) {
+    box(x, -12.85, 4.05, 14.65, 3.4, 0.26, c.wood);
+    oval(x, -11.16, 4.38, 0.72, 0.34, 0.28, c.gold);
+  }
+  for (const x of [-13.8, 16]) {
+    for (const z of [-26.8, 3.05]) box(x, floorY, z, 1.25, 1.8, 1.35, c.wood);
   }
   box(0, -14, -39, 78, 51, 1, c.blue, { s: 0.95, col: () => 15 });
   box(-17, -14, -3, 0.8, 51, 73, c.blue, { s: 0.9, col: () => 14 });
@@ -33,6 +52,7 @@ export function dressRoom(B, group, c) {
   box(16, -8, -32, 30, 7.5, 10, c.wood, { s: 0.52 });
   box(16, -0.5, -32, 31, 3.6, 10.4, c.white, { s: 0.44 });
   for (const x of [1.2, 30.7]) {
+    box(x, floorY, -27, 1.3, 7.15, 1.3, c.wood);
     lathe(B, x, -8, -27, 0.65, 12, c.wood);
     oval(x, 4.05, -27, 0.89, 0.98, 0.89, c.wood);
   }

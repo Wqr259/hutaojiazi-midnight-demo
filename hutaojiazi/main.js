@@ -346,13 +346,13 @@ function tick(dt) {
   if (world === home.world) {
     const atHatch = game.phase === 'climb' && Math.hypot(st.x - 2, st.z + 9) < 7;
     camera.pitch += ((atHatch ? 0.85 : 0.48) - camera.pitch) * 0.035;
-    camera.dist += ((game.phase === 'wake' ? 42 : atHatch ? 22 : 23) - camera.dist) * 0.033;
+    camera.dist += ((game.phase === 'wake' ? 48 : atHatch ? 22 : 23) - camera.dist) * 0.033;
   } else camera.pitch += (0.48 - camera.pitch) * 0.04;
   const follow =
     world !== home.world
       ? [st.x * 0.55 + game.boss.x * 0.19, 1.1, st.z * 0.52 + game.boss.z * 0.24]
       : game.phase === 'wake'
-        ? [st.x + 1.7, 1.6, st.z - 6]
+        ? [st.x + 2.2, 0.4, st.z - 5]
         : [st.x + 0.6, st.ground ? st.y + 0.85 : st.gh < -4 ? st.y : st.gh + 1, st.z];
   follow.forEach((v, i) => (camera.target[i] += (v - camera.target[i]) * 0.065));
   if (game.phase === 'complete') {
