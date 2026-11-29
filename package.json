@@ -5,7 +5,8 @@
   "description": "Local workspace for Ink Studio pixel-art 3D scenes",
   "scripts": {
     "ink": "ink-studio",
-    "demo": "ink-studio render watcher --t 2.6 --colored --out demo-output/watcher.png"
+    "demo": "ink-studio render watcher --t 2.6 --colored --out demo-output/watcher.png",
+    "game": "node hutaojiazi/server.mjs"
   },
   "dependencies": {
     "@shapeshift-labs/ink-studio": "file:shapeshift-labs-ink-studio"
