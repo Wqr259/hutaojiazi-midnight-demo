@@ -62,40 +62,56 @@ function crossing(direction) {
 function cross(dt) {
   const tr = transition;
   tr.age += dt;
-  if (tr.age >= 0.58 && !tr.switched) {
-    if (tr.direction === 'enter' && !arena) {
-      tr.age = 0.58;
+  const entering = tr.direction === 'enter',
+    switchAt = entering ? 0.65 : 1.15;
+  const ease = (v) => Math.min(1, Math.max(0, v));
+  if (!entering && !tr.switched) {
+    const f = ease(tr.age / switchAt),
+      y = 0.08 + 5.1 * f;
+    stage.moveTray(pose, y);
+    player.st.y = player.st.gh = y;
+    player.hero.update(dt, { move: 0, mz: 0 }, time);
+    player.st.y = y;
+    camera.target = [7.95, 1.35 + y, 7.3];
+    camera.dist = 15;
+  }
+  if (tr.age >= switchAt && !tr.switched) {
+    if (entering && !arena) {
+      tr.age = switchAt;
+      canvas.style.clipPath = 'inset(50% 0)';
       return;
     }
-    const entering = tr.direction === 'enter';
     activate(entering ? arena : home);
     game.phase = entering ? 'boss' : 'return';
-    game.checkpoint = entering ? [0, 8.6] : [2.9, -7.7];
+    game.checkpoint = entering ? [-1.65, 8.94] : [10, -2.2];
     stage.animate(pose, game, time, player.st);
     player.reset(...game.checkpoint);
     player.st.born = 1;
     player.hero.update(dt, { move: 0, mz: 0 }, time);
-    camera.target = entering ? [0, 1.2, 2.2] : [3.7, 4.7, -7.2];
-    camera.dist = entering ? 24 : 19;
+    camera.target = entering ? [0, 1.2, 2.2] : [10, 1.7, -6.7];
+    camera.dist = entering ? 24 : 18;
     tr.switched = true;
   }
-  const aperture = Math.min(1, Math.abs(tr.age - 0.58) / 0.56);
-  if (tr.direction === 'enter') {
-    const points = Array.from({ length: 64 }, (_, i) => {
-      const a = (i * Math.PI) / 32 + tr.age * 0.38,
-        r = aperture * (i % 4 === 0 || i % 4 === 3 ? 84 : 95);
-      return 50 + r * Math.cos(a) + '% ' + (52 + r * Math.sin(a)) + '%';
-    });
-    canvas.style.clipPath = 'polygon(' + points.join(',') + ')';
-  } else {
-    const margin = (1 - aperture) * 51;
-    canvas.style.clipPath = 'inset(' + margin + '% 0)';
+  if (!entering && tr.switched) {
+    const age = tr.age - switchAt,
+      up = ease(age / 0.72),
+      forward = ease((age - 0.72) / 1.05);
+    const z = -6.7 + 4.5 * forward,
+      y = -0.6 + 2.95 * up;
+    stage.moveTray(pose, y, z);
+    Object.assign(player.st, { x: 10, z, y, gh: y, ground: true, vx: 0, vy: 0, vz: 0 });
+    player.hero.update(dt, { move: 0, mz: 0 }, time);
+    poseTheatre(pose, game, time, player.st, stage);
+    camera.target = [10, y + 0.9, z + 0.2];
   }
-  if (tr.age > 1.35) {
+  const cover = ease(1 - Math.abs(tr.age - switchAt) / 0.38);
+  canvas.style.clipPath = 'inset(' + cover * 50 + '% 0)';
+  if (tr.age > switchAt + (entering ? 0.62 : 1.8)) {
     canvas.style.clipPath = '';
     play('play');
   }
 }
+
 const held = new Set(),
   pressed = new Set();
 let game,
@@ -171,14 +187,14 @@ function play(next) {
 }
 function begin() {
   sceneTime = 0;
-  camera.target = [5.8, 5.55, -14];
-  camera.dist = 13;
+  camera.target = [3, 2, -14];
+  camera.dist = 53;
   play('intro');
 }
 function finishIntro() {
   time = Math.max(time, 3);
   camera.target = [0.8, 1, 0];
-  camera.dist = 19;
+  camera.dist = 29;
   play('play');
 }
 function pause() {
@@ -266,15 +282,16 @@ function tick(dt) {
     const intro = mode === 'intro';
     const focus = intro
       ? sceneTime < 2.1
-        ? [5.8, 5.55, -14]
+        ? [3, 2, -14]
         : sceneTime < 4.8
-          ? [0.45, 5.7, -10]
+          ? [0.45, 2, -10]
           : [0.8, 1, 0]
       : sceneTime < 8
         ? [10.6, 3, 0]
-        : [5.9, 5.75, -14];
+        : [10.5, 5, -27];
     focus.forEach((v, i) => (camera.target[i] += (v - camera.target[i]) * 0.048));
-    camera.dist += ((intro ? 16 : sceneTime < 8 ? 17 : 11) - camera.dist) * 0.025;
+    camera.dist +=
+      ((intro ? (sceneTime < 2.1 ? 53 : 22) : sceneTime < 8 ? 17 : 25) - camera.dist) * 0.025;
     const line = intro
       ? sceneTime < 2.1
         ? '女孩睡着了。玩偶只跳了半支舞。'
@@ -316,10 +333,6 @@ function tick(dt) {
   pressed.clear();
   const stNow = player.st;
   const support = stage.surface(stNow.x, stNow.z, stNow.y + 0.04)?.id;
-  if (support?.startsWith('ribbon') && game.phase === 'return' && stNow.ground) {
-    stNow.x += dt * 0.67;
-    stNow.z += dt * 0.72;
-  }
   const result = game.update(contact, stNow, time, dt, support);
   if (game.phase === 'climb') preload();
   if (result === 'enter' || result === 'leave') {
@@ -339,10 +352,17 @@ function tick(dt) {
   const hint = game.phase === 'wake' ? '方向键或 WASD 移动，按住空格跳上右侧红鼓。' : game.hint;
   caption(time < noticeUntil ? notice : game.phase === 'boss' && game.boss.round === 1 ? '' : hint);
   const st = player.st;
+  if (world === home.world) {
+    const atHatch = game.phase === 'climb' && Math.hypot(st.x - 2, st.z + 9) < 7;
+    camera.pitch += ((atHatch ? 0.85 : 0.48) - camera.pitch) * 0.035;
+    camera.dist += ((game.phase === 'wake' ? 42 : atHatch ? 22 : 23) - camera.dist) * 0.033;
+  } else camera.pitch += (0.48 - camera.pitch) * 0.04;
   const follow =
     world !== home.world
       ? [st.x * 0.55 + game.boss.x * 0.19, 1.1, st.z * 0.52 + game.boss.z * 0.24]
-      : [st.x + 0.6, st.ground ? st.y + 0.85 : st.gh < -4 ? st.y : st.gh + 1, st.z];
+      : game.phase === 'wake'
+        ? [st.x + 1.7, 1.6, st.z - 6]
+        : [st.x + 0.6, st.ground ? st.y + 0.85 : st.gh < -4 ? st.y : st.gh + 1, st.z];
   follow.forEach((v, i) => (camera.target[i] += (v - camera.target[i]) * 0.065));
   if (game.phase === 'complete') {
     sceneTime = 0;

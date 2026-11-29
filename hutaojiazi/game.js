@@ -3,11 +3,11 @@ const captions = {
   wake: ['醒来', '沿右侧积木跳上红鼓，借鼓声跃向音乐盒。'],
   stage: ['接通舞台', '登上右侧音乐盒，跳起后按 J，把黄铜销砸进底座。'],
   mechanism: ['走进机芯', '向画面深处走，搭蓝色转盘到对岸，压下第二枚销。'],
-  climb: ['顶盖开启', '向左跳过两枚绿色踏板，走进黄铜钥匙孔。'],
+  climb: ['顶盖开启', '向左走下木阶，从打开的检修盖进入机芯。'],
   boss: ['取回发条', '绕至鼠王侧后方，跳起下砸发条扣。'],
   pickup: ['王冠散落', '走到轮心拾取发条。'],
-  escape: ['取回发条', '走到钟盘前方，踏上红缎带。'],
-  return: ['缎带归途', '沿红缎带向右下方返回中央音乐盒。'],
+  escape: ['取回发条', '踏上轮缘右前方的缎带托盘。'],
+  return: ['缎带归途', '从托盘走向中央底座。'],
   finale: ['最后一曲', '发条已入槽。跳起，再下砸一次，让音乐响起。'],
   complete: ['晨光', '音乐盒再次奏响。'],
 };
@@ -51,11 +51,12 @@ export function makeGame() {
         case 'mechanism':
           if (hit('pin2')) {
             this.phase = 'climb';
+            this.openAt = t;
             this.checkpoint = [10, -10];
           }
           break;
         case 'climb':
-          if (st.ground && Math.hypot(st.x - 1.25, st.z + 10.18) < 0.78 && st.y >= 4.44) {
+          if (st.ground && support === 'service10') {
             return 'enter';
           }
           break;
