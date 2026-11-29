@@ -42,12 +42,27 @@ export function dressRoom(B, group, c) {
     s: 0.36,
     col: (face, u, v) => (face === 'front' && (u % 0.19 < 0.015 || v % 0.28 < 0.025) ? 17 : 16),
   });
+  // Her near cheek rests on the folded lower hand; the shoulder rises behind the jaw.
+  oval(15.3, 5, -31.1, 4.5, 1.95, 2.6, c.blue, 820);
+  oval(20.5, 4.25, -31.6, 5.7, 1.65, 3.9, c.blue, 900);
+  oval(11.25, 5.12, -30.3, 1.65, 1, 1.25, c.skin);
+  oval(8.4, 4.85, -27.85, 2.3, 0.58, 0.89, c.white);
+  oval(7.8, 5.01, -27.6, 1.35, 0.44, 0.78, c.skin);
   group('girl', 8, 5.7, -29.7, () => {
-    oval(8, 5.8, -30, 3.15, 2.75, 2.65, c.skin, 1080);
-    oval(7.7, 7, -30.8, 3.35, 2.45, 2.5, c.wood, 900);
-    for (const side of [-1, 1])
-      rod([8 + side * 0.52, 6.36, -27.25], [8 + side * 1.58, 6.52, -27.48], 0.145, 2);
-    oval(8.1, 5.78, -27.25, 0.42, 0.3, 0.41, c.skin, 140);
+    oval(8.15, 6.52, -29.65, 3.36, 1.95, 2.22, c.skin, 1200);
+    oval(6.63, 6.82, -30.28, 2.64, 2, 2.15, c.wood, 800);
+    for (let i = 0; i < 4; i++)
+      oval(5.15 + i * 0.54, 6.14 + i * 0.31, -28.48 - i * 0.1, 0.67, 0.91, 0.58, c.wood, 170);
+    oval(6.05, 7.65, -29, 0.82, 0.7, 0.44, c.skin, 180);
+    oval(6.07, 7.69, -28.7, 0.43, 0.38, 0.2, c.red, 100);
+    rod([7.72, 7.21, -27.45], [8.1, 6.9, -27.23], 0.16, 2);
+    rod([8.1, 6.9, -27.23], [8.54, 6.78, -27.19], 0.15, 2);
+    rod([7.48, 7.44, -27.49], [7.94, 7.55, -27.48], 0.13, 3);
+    oval(9.06, 6.37, -27.34, 0.52, 0.39, 0.55, c.skin, 180);
+    rod([9.38, 5.91, -27.5], [9.91, 5.96, -27.7], 0.11, 3);
+    for (let i = 0; i < 4; i++)
+      oval(4.83 - i * 0.63, 5.55 - i * 0.14, -29.48 + (i % 2) * 0.27, 0.7, 0.57, 0.64, c.wood, 160);
+    oval(2.81, 5.11, -29.19, 0.32, 0.42, 0.34, c.red, 110);
   });
   // A sleeve, wrist and four separate tapered fingers hang towards the winding key.
   group('arm', 14.4, 3.45, -25.8, () => {
@@ -77,29 +92,42 @@ export function dressRoom(B, group, c) {
         );
       }
   });
-  // The tree stands off the left end of the sideboard. One branch and ornament cross the corner.
-  rod([-14, -10, -18], [-12, 21, -20], 1.05, 3);
-  for (let j = 0; j < 6; j++) {
-    const y = 4 + j * 2.7,
-      z = -17.8 - j * 0.3,
-      len = 11 - j * 0.83;
-    rod([-13, y, z], [-13 + len, y - 0.43, z + 1.95], 0.19, 3);
-    for (let i = 0; i < 42; i++) {
-      const f = i / 42,
-        x = -13 + len * f,
-        by = y - 0.5 * f,
-        bz = z + 1.9 * f;
-      for (const sign of [-1, 1]) {
-        const breadth = 1.8 * (1 - f) + 0.4;
-        rod([x, by, bz], [x + 0.85, by - 0.44, bz + sign * breadth], 0.19, i % 3 ? 19 : 20);
+  // Tiers of radial boughs taper towards the crown.
+  const tx = -11.4,
+    tz = -19.4;
+  rod([tx, -9, tz], [tx, 18, tz], 0.66, 3);
+  for (let tier = 0; tier < 8; tier++) {
+    const y = -1 + tier * 2.46,
+      reach = 8.5 - tier * 0.98;
+    for (let j = 0; j < 9; j++) {
+      const a = (j * Math.PI * 2) / 9 + tier * 0.47,
+        r = reach * (0.89 + 0.11 * Math.cos(j * 4 + tier));
+      const branch = (f, side = 0) => [
+        tx + r * f * Math.cos(a) - side * Math.sin(a),
+        y + 1.28 - 2.15 * f + 0.72 * f * f,
+        tz + r * f * Math.sin(a) + side * Math.cos(a),
+      ];
+      rod(branch(0), branch(0.92), 0.19, 19);
+      for (let k = 1; k <= 4; k++) {
+        const f = k * 0.19;
+        for (const sign of [-1, 1]) {
+          const tip = branch(f + 0.21, sign * (1 - f) * r * 0.38),
+            base = branch(f - 0.16);
+          tip[1] -= 0.42;
+          rod(base, tip, 0.3 + (1 - f) * 0.33, (k + j + tier) % 4 === 0 ? 20 : 19);
+        }
+      }
+      if (j % 2 === 0) {
+        const tip = branch(0.93);
+        B.iso(...tip, 0.19, B.P[9], 3, { em: true });
+        if ((j + tier) % 4 === 0 && tier < 6) {
+          rod(tip, [tip[0], tip[1] - 0.55, tip[2]], 0.055, 8);
+          oval(tip[0], tip[1] - 0.91, tip[2], 0.49, 0.54, 0.49, (j + tier) % 8 ? c.gold : c.red, 120);
+          B.iso(tip[0] - 0.12, tip[1] - 0.68, tip[2] + 0.32, 0.1, B.P[29], 3);
+        }
       }
     }
-    for (let i = 1; i < 5; i++)
-      B.iso(-13 + (i * len) / 5, y - 0.43, -17 + i * 0.23, 0.17, B.P[i % 3 ? 9 : 13], 3, { em: true });
   }
-  rod([-4, 3.62, -16], [-4, 2.12, -16], 0.046, 8);
-  oval(-4, 0.94, -16, 1.16, 1.18, 1.16, c.red, 450);
-  lathe(B, -4, 2.01, -16, 0.25, 0.2, c.gold);
   // Peripheral details use the same spatial birth-time field as the winding chamber.
   const first = B.count();
   B.born(0);

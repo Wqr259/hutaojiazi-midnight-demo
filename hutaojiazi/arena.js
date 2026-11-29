@@ -1,5 +1,3 @@
-import { drawWheel, lampSites } from './wheel.js';
-import { bindReveal } from './reveal.js';
 import { makeSurfaces } from './surfaces.js';
 import { colors as c } from './stage.js';
 import { lathe } from './toys.js';
@@ -10,9 +8,52 @@ export function buildArena(B) {
   const space = makeSurfaces(B),
     { surfaces, group, platform } = space;
   const box = (x, y, z, w, h, d, col, opts = {}) => B.box(x, y, z, w, h, d, col, { s: 0.21, ...opts });
-  const metal = [30, 31, 32, 33];
+  const metal = [30, 31, 32, 33],
+    radius = 11;
+  const lampSites = [
+    [-8, 5],
+    [8, -4],
+    [-6, -8],
+    [8, 6],
+  ];
   surfaces.push({ id: 'wheel', x: 0, y: 0, z: 0, w: 22, d: 22, round: true, active: true });
-  drawWheel(B, c, 0, 0, 0);
+  lathe(B, 0, -1.15, 0, radius, 1.03, c.wood, true);
+  for (let z = -radius; z <= radius; z += 0.18)
+    for (let x = -radius; x <= radius; x += 0.18) {
+      const r = Math.hypot(x, z);
+      if (r > radius) continue;
+      const seam = Math.min(...[4.4, 7.5, 10.32].map((ring) => Math.abs(r - ring))) < 0.057;
+      const gap = Math.cos(z * 4.85) > 0.96;
+      const grain =
+        0.5 + 0.5 * Math.sin(2.2 * z + 0.18 * Math.sin(x * 0.7) + 0.26 * Math.sin(x * 0.3 + z));
+      const slit = Math.exp(-((x + 2 - z * 0.37) ** 2) / 6) * 0.8;
+      const lamp = Math.max(
+        ...lampSites.map(([lx, lz]) => Math.exp(-((x - lx) ** 2 + (z - lz) ** 2) / 9)),
+      );
+      const value = (gap ? 0.82 : 1) * (seam ? 0.53 : 1);
+      const rgb = [
+        62 + grain * 15 + slit * 55 + lamp * 74,
+        41 + grain * 12 + slit * 32 + lamp * 39,
+        42 + grain * 9 + slit * 9 + lamp * 5,
+      ];
+      B.disc(
+        x,
+        0.012,
+        z,
+        [0, 1, 0],
+        0.13,
+        0.013,
+        rgb.map((n) => Math.round(n * value)),
+        3,
+      );
+    }
+  for (let i = 0; i < 72; i++) {
+    const a = (i * Math.PI) / 36;
+    box(10.64 * Math.cos(a), 0.03, 10.64 * Math.sin(a), i % 6 === 0 ? 0.48 : 0.18, 0.045, 0.09, c.gold, {
+      rot: -a,
+      s: 0.075,
+    });
+  }
   for (const k of [-1, 1]) box(groove.x, 0.016, groove.z + k * 0.3, 1.72, 0.25, 0.21, c.wood);
   box(groove.x, 0.027, groove.z, 1.65, 0.028, 0.38, metal);
   for (const [x, z] of lampSites) {
@@ -33,6 +74,10 @@ export function buildArena(B) {
     box(x, h - 0.66, -11.6, 0.32, 0.13, 0.5, c.gold);
   }
   box(0, -1, -11.7, 16, 0.78, 1.65, c.wood);
+  for (let i = 0; i < 46; i++) {
+    const a = (i * Math.PI) / 23;
+    box(11.28 * Math.cos(a), -0.93, 11.28 * Math.sin(a), 0.86, 0.74, 0.72, c.wood, { rot: -a });
+  }
   for (const [x, z] of [
     [-12, -4],
     [11, -8],
@@ -106,28 +151,37 @@ export function buildArena(B) {
       B.iso(r * Math.cos(a), 0.75 + r * Math.sin(a), 0, 0.07, B.P[9], 3, { em: true });
     }
   });
-  // Looking out from the wheel: the underside of the same lid, sight glass and stair stringers.
-  for (const x of [-12.9, 12.85]) box(x, -2.05, 0, 0.48, 8.05, 25.2, c.wood, { s: 0.48 });
-  box(0, -2.05, -12.56, 26, 8.05, 0.5, c.wood, { s: 0.45 });
-  for (const x of [-9.82, 9.82]) box(x, -2.05, 12.55, 6.36, 8.05, 0.48, c.wood);
-  box(0, -2.05, 12.55, 13.4, 0.86, 0.48, c.wood);
-  box(0, 1.5, 12.55, 13.4, 4.45, 0.48, c.wood);
-  for (const x of [-5.8, 2.1]) box(x, 5.8, 6.14, 0.22, 0.28, 9.35, c.gold);
-  for (let i = 5; i <= 10; i++) {
-    const x = Math.max(0.35, 3.2 - i * 0.65) - 2,
-      z = 4 + Math.max(0, i - 4) * 0.7;
-    box(x, 9.17 - i * 0.73, z, 1.38, 0.19, 1.38, c.wood);
-  }
-  for (const dx of [-1, 1]) box(7.95 + dx, -0.12, 7.3, 0.12, 5.98, 0.14, c.red);
   let ribbon;
   group('ribbonEnd', 0, 0, 0, () => {
-    ribbon = platform('exit', 7.95, 0.08, 7.3, 2.4, 1.75, c.red, 0.12);
+    ribbon = platform('exit', 0, 0.08, 8.4, 2.4, 1.75, c.red, 0.12);
   });
   group('shadow', 0, 0, 0, () => B.disc(0, 0.055, 0, [0, 1, 0], 0.32, 0.015, B.P[2], 2));
   let reveal;
   function bind(world) {
-    const pose = space.bind(world);
-    reveal = bindReveal(B, world, space.dirtyRows, first, end, 18.4);
+    const pose = space.bind(world),
+      cells = new Map();
+    for (let j = first; j < end; j++) {
+      const k = j * 16,
+        [x, y, z] = world.data.subarray(k, k + 3);
+      const key = [x, y, z].map((n) => Math.floor(n * 2)).join('/');
+      if (!cells.has(key)) cells.set(key, { x, z, bias: B.R() * 1.6 + y * 0.09, points: [], last: -1 });
+      cells.get(key).points.push(j);
+    }
+    reveal = (x, z, time) => {
+      for (const cell of cells.values()) {
+        const f = Math.max(
+          0,
+          Math.min(1, (18.4 - cell.bias - Math.hypot(cell.x - x, cell.z - z)) / 3.1),
+        );
+        if (f === cell.last && (f === 1 || f === 0)) continue;
+        cell.last = f;
+        const birth = f === 0 ? 1e8 : f === 1 ? -100 : time - f * 0.5;
+        for (const j of cell.points) {
+          world.data[j * 16 + 15] = birth;
+          space.dirtyRows.add(j >> 9);
+        }
+      }
+    };
     return pose;
   }
   function animate(pose, g, t, st) {
@@ -187,13 +241,5 @@ export function buildArena(B) {
     const floor = space.surface(st.x, st.z, st.y + 0.08);
     pose('shadow', st.x, floor ? floor.y : -30, st.z);
   }
-  return {
-    ...space,
-    bind,
-    animate,
-    moveTray: (pose, y) => {
-      ribbon.y = y;
-      pose('ribbonEnd', 0, y - 0.08, 0);
-    },
-  };
+  return { ...space, bind, animate };
 }

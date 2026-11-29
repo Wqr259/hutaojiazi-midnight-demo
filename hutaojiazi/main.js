@@ -63,18 +63,8 @@ function cross(dt) {
   const tr = transition;
   tr.age += dt;
   const entering = tr.direction === 'enter',
-    switchAt = entering ? 0.65 : 1.15;
+    switchAt = 0.65;
   const ease = (v) => Math.min(1, Math.max(0, v));
-  if (!entering && !tr.switched) {
-    const f = ease(tr.age / switchAt),
-      y = 0.08 + 5.1 * f;
-    stage.moveTray(pose, y);
-    player.st.y = player.st.gh = y;
-    player.hero.update(dt, { move: 0, mz: 0 }, time);
-    player.st.y = y;
-    camera.target = [7.95, 1.35 + y, 7.3];
-    camera.dist = 15;
-  }
   if (tr.age >= switchAt && !tr.switched) {
     if (entering && !arena) {
       tr.age = switchAt;
@@ -83,13 +73,14 @@ function cross(dt) {
     }
     activate(entering ? arena : home);
     game.phase = entering ? 'boss' : 'return';
-    game.checkpoint = entering ? [-1.65, 8.94] : [10, -2.2];
+    game.checkpoint = entering ? [0, 8.6] : [10, -2.2];
     stage.animate(pose, game, time, player.st);
     player.reset(...game.checkpoint);
     player.st.born = 1;
     player.hero.update(dt, { move: 0, mz: 0 }, time);
     camera.target = entering ? [0, 1.2, 2.2] : [10, 1.7, -6.7];
     camera.dist = entering ? 24 : 18;
+    if (entering) camera.pitch = 0.48;
     tr.switched = true;
   }
   if (!entering && tr.switched) {
