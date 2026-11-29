@@ -1,0 +1,45 @@
+Ink Studio 本地工作区
+
+项目来源：https://github.com/siliconjungle/shapeshift-labs-ink-studio
+包名：@shapeshift-labs/ink-studio
+版本：0.1.0
+源码提交：8e4b878322fce7d377a208d7ca31574eac72cea9
+安装日期：2026-11-27
+
+安装内容
+1. shapeshift-labs-ink-studio：项目源码、示例、文档、测试及构建后的运行文件。
+2. node_modules：当前工作区的包链接和 ink-studio 命令入口。
+3. package.json、package-lock.json：本地安装配置及依赖记录。
+4. demo-output：本次示例渲染的图片。
+5. 渲染示例.cmd：双击可重新渲染示例，并打开结果图片。
+
+它是什么
+这是用 JavaScript 或 JSON 制作像素风 3D 场景的工具包，包含几何造型、
+材质、灯光、动画和渲染功能。既能通过命令行输出图片，也能接入网页。
+仓库包含一些网页示例，但安装本身不会提供一个统一的桌面建模编辑器。
+
+与 2D 转 3D 的关系
+它支持读取深度图，并结合对齐的彩色 PNG 生成三维表面、OBJ 网格等。
+需要自行提供深度图；工具本身不负责从普通照片预测深度，也不会自动
+补全照片中看不到的模型背面。
+
+使用方法（在本目录打开 PowerShell）
+  npx --no-install ink-studio help
+  npx --no-install ink-studio scenes
+  npm run demo
+
+渲染自定义场景：
+  npx --no-install ink-studio render shapeshift-labs-ink-studio/examples/sculpt.js --colored --out demo-output/sculpt.png
+
+深度图转换（需准备 depth.png 和与其对齐的 color.png）：
+  npx --no-install ink-studio depth depth.png --image color.png --out-dir demo-output/relief
+
+源码中的 docs/depth-maps.md 详细说明了深度图格式和转换限制。
+使用电脑已有的 Node.js 22.23.3；此项目没有声明额外 npm 运行依赖。
+安装范围为当前文件夹，未全局安装，也未设置开机启动或后台服务。
+
+安装验证
+npm 安装成功；npm ls 确认本地包链接正常；命令帮助及 7 个内置场景
+列表可正常读取；watcher 示例成功渲染为 demo-output/watcher.png，
+分辨率 900×620，已查看图片。未运行仓库完整测试套件，未测试浏览器
+WebGL 功能或用户自有素材。源码及构建文件约占 123 MB（含 .git）。

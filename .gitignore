@@ -1,0 +1,13 @@
+/node_modules/
+/shapeshift-labs-ink-studio/
+/demo-output/
+/hutaojiazi/dist/
+/hutaojiazi/out/
+/hutaojiazi/test-results/
+/hutaojiazi/playwright-report/
+.env
+.env.*
+*.log
+__pycache__/
+Thumbs.db
+.DS_Store

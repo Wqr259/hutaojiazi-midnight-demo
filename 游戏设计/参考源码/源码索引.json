@@ -1,0 +1,205 @@
+{
+  "commit": "8e4b878322fce7d377a208d7ca31574eac72cea9",
+  "checkout": "D:\\像素2d转3d 案例\\shapeshift-labs-ink-studio",
+  "records": [
+    {
+      "title": "R01 跟随镜头入口",
+      "path": "examples/inkwell-rebirth/play.mjs",
+      "normalized_sha256": "dd618e9c631563321f18b5707ff010d0651589b131119b7e599d2ad024c1dcc5",
+      "ranges": [
+        {
+          "start": 90,
+          "end": 104,
+          "url": "https://github.com/siliconjungle/shapeshift-labs-ink-studio/blob/8e4b878322fce7d377a208d7ca31574eac72cea9/examples/inkwell-rebirth/play.mjs#L90-L104",
+          "snippet_sha256": "5e43b6197eb96f8ccb9f2679ec9b5ad67e77758f3dbe61efa055b7858593cc8b"
+        }
+      ]
+    },
+    {
+      "title": "R02 角色的镜头关注点",
+      "path": "examples/inkwell-rebirth/last-transmission.js",
+      "normalized_sha256": "70cc504caac4450cb2f27d829951b541e5b7d186f5b46e195bc1b4160626f8c3",
+      "ranges": [
+        {
+          "start": 818,
+          "end": 823,
+          "url": "https://github.com/siliconjungle/shapeshift-labs-ink-studio/blob/8e4b878322fce7d377a208d7ca31574eac72cea9/examples/inkwell-rebirth/last-transmission.js#L818-L823",
+          "snippet_sha256": "54586b23c99b7b1a7f9ef5187eede82f97475467448f25d64b12128d00cfcbb5"
+        }
+      ]
+    },
+    {
+      "title": "R03 地图按空间块显现",
+      "path": "src/webgl/shaders.mjs",
+      "normalized_sha256": "004b980ef9930ce691f85ac7f76af5676acc1e42aac992105d959775da79ce07",
+      "ranges": [
+        {
+          "start": 332,
+          "end": 343,
+          "url": "https://github.com/siliconjungle/shapeshift-labs-ink-studio/blob/8e4b878322fce7d377a208d7ca31574eac72cea9/src/webgl/shaders.mjs#L332-L343",
+          "snippet_sha256": "252c62fc0e8bdc3205b74d862c68b7bb197e4f92fab1b76b6cb6de170ef81fbf"
+        }
+      ]
+    },
+    {
+      "title": "R04 角色前方遮挡裁切",
+      "path": "src/webgl/shaders.mjs",
+      "normalized_sha256": "004b980ef9930ce691f85ac7f76af5676acc1e42aac992105d959775da79ce07",
+      "ranges": [
+        {
+          "start": 354,
+          "end": 360,
+          "url": "https://github.com/siliconjungle/shapeshift-labs-ink-studio/blob/8e4b878322fce7d377a208d7ca31574eac72cea9/src/webgl/shaders.mjs#L354-L360",
+          "snippet_sha256": "3e92575a71f33433e6d4e1a40ee020842182077ef12f6d7804be12e8fa0f1c8e"
+        }
+      ]
+    },
+    {
+      "title": "R05 速度控制与跳跃容错",
+      "path": "src/kit/kk-character.js",
+      "normalized_sha256": "12f09cc091419ecc7b16b1d5a76f6928a1ddb8ed0d4f2bafbdc897d23b241159",
+      "ranges": [
+        {
+          "start": 503,
+          "end": 524,
+          "url": "https://github.com/siliconjungle/shapeshift-labs-ink-studio/blob/8e4b878322fce7d377a208d7ca31574eac72cea9/src/kit/kk-character.js#L503-L524",
+          "snippet_sha256": "29109222aa49da97e0938280fc723a7d56b526a5eea54563cb86c36a890d1be1"
+        }
+      ]
+    },
+    {
+      "title": "R06 朝向和身体弹簧",
+      "path": "src/kit/kk-character.js",
+      "normalized_sha256": "12f09cc091419ecc7b16b1d5a76f6928a1ddb8ed0d4f2bafbdc897d23b241159",
+      "ranges": [
+        {
+          "start": 1163,
+          "end": 1189,
+          "url": "https://github.com/siliconjungle/shapeshift-labs-ink-studio/blob/8e4b878322fce7d377a208d7ca31574eac72cea9/src/kit/kk-character.js#L1163-L1189",
+          "snippet_sha256": "aea07637c071679a996ebf3268eb280b5838fd2d4e914d70da14cefae4812010"
+        }
+      ]
+    },
+    {
+      "title": "R07 衣摆的延迟跟随",
+      "path": "src/kit/kk-character.js",
+      "normalized_sha256": "12f09cc091419ecc7b16b1d5a76f6928a1ddb8ed0d4f2bafbdc897d23b241159",
+      "ranges": [
+        {
+          "start": 1274,
+          "end": 1287,
+          "url": "https://github.com/siliconjungle/shapeshift-labs-ink-studio/blob/8e4b878322fce7d377a208d7ca31574eac72cea9/src/kit/kk-character.js#L1274-L1287",
+          "snippet_sha256": "342ddc8847b071d3e6a89fc0a887222586e4eb498bf5f8ed17f1b70e90cea644"
+        }
+      ]
+    },
+    {
+      "title": "R08 固定步长和屏幕方向输入",
+      "path": "examples/inkwell-rebirth/play.mjs",
+      "normalized_sha256": "dd618e9c631563321f18b5707ff010d0651589b131119b7e599d2ad024c1dcc5",
+      "ranges": [
+        {
+          "start": 5,
+          "end": 5,
+          "url": "https://github.com/siliconjungle/shapeshift-labs-ink-studio/blob/8e4b878322fce7d377a208d7ca31574eac72cea9/examples/inkwell-rebirth/play.mjs#L5-L5",
+          "snippet_sha256": "3de746ca6a2242d78fcb292aae84585852dba23667d67a13a82c35b992492d9f"
+        },
+        {
+          "start": 43,
+          "end": 53,
+          "url": "https://github.com/siliconjungle/shapeshift-labs-ink-studio/blob/8e4b878322fce7d377a208d7ca31574eac72cea9/examples/inkwell-rebirth/play.mjs#L43-L53",
+          "snippet_sha256": "29d4382ea95f6b56bf09f2be7ad873749c91192471e78cd9d39d37510c9dce80"
+        },
+        {
+          "start": 90,
+          "end": 96,
+          "url": "https://github.com/siliconjungle/shapeshift-labs-ink-studio/blob/8e4b878322fce7d377a208d7ca31574eac72cea9/examples/inkwell-rebirth/play.mjs#L90-L96",
+          "snippet_sha256": "c6d47cf417f16ed140ed2a11aad5072347632e51f9ff19b5b757dfe957548b55"
+        }
+      ]
+    },
+    {
+      "title": "R09 跳跃触发和轨迹",
+      "path": "src/kit/kk-character.js",
+      "normalized_sha256": "12f09cc091419ecc7b16b1d5a76f6928a1ddb8ed0d4f2bafbdc897d23b241159",
+      "ranges": [
+        {
+          "start": 623,
+          "end": 644,
+          "url": "https://github.com/siliconjungle/shapeshift-labs-ink-studio/blob/8e4b878322fce7d377a208d7ca31574eac72cea9/src/kit/kk-character.js#L623-L644",
+          "snippet_sha256": "13bf6917fc501065e5a5e8fe142fab17ba69dcc72b429cd257b8e19e84d0b742"
+        },
+        {
+          "start": 687,
+          "end": 710,
+          "url": "https://github.com/siliconjungle/shapeshift-labs-ink-studio/blob/8e4b878322fce7d377a208d7ca31574eac72cea9/src/kit/kk-character.js#L687-L710",
+          "snippet_sha256": "13128d7e6be6ae7faaa3e670de5e732f8ad5bd0a1d2b3719caa2f027c47c5272"
+        }
+      ]
+    },
+    {
+      "title": "R10 起跳拉伸和落地压缩",
+      "path": "src/kit/kk-character.js",
+      "normalized_sha256": "12f09cc091419ecc7b16b1d5a76f6928a1ddb8ed0d4f2bafbdc897d23b241159",
+      "ranges": [
+        {
+          "start": 1112,
+          "end": 1117,
+          "url": "https://github.com/siliconjungle/shapeshift-labs-ink-studio/blob/8e4b878322fce7d377a208d7ca31574eac72cea9/src/kit/kk-character.js#L1112-L1117",
+          "snippet_sha256": "f2fb25d4a6b54ce8541ef3e9edae15da72896df4bb36bcfb52fab70ef32bdfde"
+        },
+        {
+          "start": 1189,
+          "end": 1203,
+          "url": "https://github.com/siliconjungle/shapeshift-labs-ink-studio/blob/8e4b878322fce7d377a208d7ca31574eac72cea9/src/kit/kk-character.js#L1189-L1203",
+          "snippet_sha256": "a5dc60090dca01dbe3ca1ae91bf6692b79596fc2b0ea8535f488e654e1b686b1"
+        }
+      ]
+    },
+    {
+      "title": "R11 水面接触强度",
+      "path": "examples/inkwell-rebirth/last-transmission.js",
+      "normalized_sha256": "70cc504caac4450cb2f27d829951b541e5b7d186f5b46e195bc1b4160626f8c3",
+      "ranges": [
+        {
+          "start": 483,
+          "end": 507,
+          "url": "https://github.com/siliconjungle/shapeshift-labs-ink-studio/blob/8e4b878322fce7d377a208d7ca31574eac72cea9/examples/inkwell-rebirth/last-transmission.js#L483-L507",
+          "snippet_sha256": "50f3f06a43064536b2320fdafe08d1b8ea4061373076644ba9c2d891ad0dff5a"
+        }
+      ]
+    },
+    {
+      "title": "R12 原游戏宿主边界",
+      "path": "examples/inkwell-rebirth/README.md",
+      "normalized_sha256": "63a35ff5d0d088fb6079bca444954ccf1ce2542470b8b63c0edbbd6e48bef80d",
+      "ranges": [
+        {
+          "start": 57,
+          "end": 65,
+          "url": "https://github.com/siliconjungle/shapeshift-labs-ink-studio/blob/8e4b878322fce7d377a208d7ca31574eac72cea9/examples/inkwell-rebirth/README.md#L57-L65",
+          "snippet_sha256": "1214dc586d9c532bff88d6e8adac2ce6b2ffc483c0e5602e5e9cd2422264c16e"
+        }
+      ]
+    },
+    {
+      "title": "R13 角色控制器生命周期",
+      "path": "src/kit/kk-character.js",
+      "normalized_sha256": "12f09cc091419ecc7b16b1d5a76f6928a1ddb8ed0d4f2bafbdc897d23b241159",
+      "ranges": [
+        {
+          "start": 1,
+          "end": 17,
+          "url": "https://github.com/siliconjungle/shapeshift-labs-ink-studio/blob/8e4b878322fce7d377a208d7ca31574eac72cea9/src/kit/kk-character.js#L1-L17",
+          "snippet_sha256": "e85df57cb7a8f6cacb944bd8c7c0933da4df3400a68755f0e1610fc177a9089a"
+        },
+        {
+          "start": 1730,
+          "end": 1749,
+          "url": "https://github.com/siliconjungle/shapeshift-labs-ink-studio/blob/8e4b878322fce7d377a208d7ca31574eac72cea9/src/kit/kk-character.js#L1730-L1749",
+          "snippet_sha256": "74e068a87d4cf38538dd5d785c5b38267ce61e2f17f809402dcfe46f18d8e8c9"
+        }
+      ]
+    }
+  ]
+}
